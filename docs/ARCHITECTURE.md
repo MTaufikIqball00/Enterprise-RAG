@@ -51,3 +51,4 @@ Sistem Enterprise RAG dibangun sepenuhnya di atas backend **Rust native (Axum + 
 ## 3. Verifikasi Otomatis & Operasional
 - Seluruh perubahan divalidasi melalui alur CI (`cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test`, dan `npm run build` pada frontend).
 - Dokumentasi endpoint REST interaktif tersedia melalui spesifikasi OpenAPI 3.1 (`/api-docs/openapi.json`) dan Swagger UI (`/docs`).
+- Deployment container siap pakai tersedia melalui `Dockerfile` dan `docker-compose.yml` pada root repositori.
