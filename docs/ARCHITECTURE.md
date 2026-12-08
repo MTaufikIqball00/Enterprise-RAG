@@ -45,3 +45,9 @@ Sistem Enterprise RAG dibangun sepenuhnya di atas backend **Rust native (Axum + 
 6. **Redacted Audit Trail & 11-Category Evaluation Suite (`src/audit/logger.rs`, `src/evaluation/runner.rs`):**
    - Seluruh log audit otomatis menyensor hash PBKDF2, Bearer JWT (`eyJ...`), OpenAI key (`sk-...`), Gemini key (`AIza...`), dan Private Key.
    - Suite evaluasi otomatis menguji 11 kategori kritis keamanan dan akurasi RAG secara end-to-end dengan target kelulusan `100%`.
+
+---
+
+## 3. Verifikasi Otomatis & Operasional
+- Seluruh perubahan divalidasi melalui alur CI (`cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test`, dan `npm run build` pada frontend).
+- Dokumentasi endpoint REST interaktif tersedia melalui spesifikasi OpenAPI 3.1 (`/api-docs/openapi.json`) dan Swagger UI (`/docs`).
