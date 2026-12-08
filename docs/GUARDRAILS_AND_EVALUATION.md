@@ -44,3 +44,4 @@ Implementasi kode: [`backend_rust/src/evaluation/runner.rs`](../backend_rust/src
 1. **Faithfulness / Groundedness Score:** `1.00`
 2. **Citation Precision:** `1.00`
 3. **Pass Rate (11/11 Kategori):** `100.0%` (diverifikasi otomatis oleh `backend_rust/tests/http_integration_tests.rs`).
+4. **Unit & Security Suite:** Diverifikasi melalui [`backend_rust/tests/security_and_rag_tests.rs`](../backend_rust/tests/security_and_rag_tests.rs) dan pengujian integrasi HTTP end-to-end.
