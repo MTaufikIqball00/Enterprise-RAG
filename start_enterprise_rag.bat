@@ -1,7 +1,9 @@
 @echo off
 setlocal
 title Enterprise RAG System - Launcher
-cd /d "%~dp0"
+set "PROJECT_DIR=%~dp0"
+if "%PROJECT_DIR:~-1%"=="\" set "PROJECT_DIR=%PROJECT_DIR:~0,-1%"
+cd /d "%PROJECT_DIR%"
 
 :: Port backend. Port 8000 tidak dipakai karena pada mesin ini dipegang oleh
 :: aturan Windows "netsh interface portproxy" (layanan IP Helper / iphlpsvc).
@@ -42,18 +44,29 @@ if not exist ".env" (
 
 :: 2. Pastikan binary Backend Rust sudah siap
 echo [2/4] Memeriksa executable Backend Rust...
-if not exist "backend_rust\target\release\backend_rust.exe" (
-    if not exist "backend_rust\target\debug\backend_rust.exe" (
-        echo       Binary belum ditemukan, melakukan kompilasi Rust...
-        cargo build --manifest-path backend_rust\Cargo.toml
-        if errorlevel 1 (
-            echo [ERROR] Gagal mengompilasi backend Rust. Pastikan Rust toolchain terinstal.
-            pause
-            exit /b 1
-        )
-    )
+set "BACKEND_BIN="
+set "BACKEND_MODE="
+if exist "backend_rust\target\release\backend_rust.exe" (
+    set "BACKEND_BIN=backend_rust\target\release\backend_rust.exe"
+    set "BACKEND_MODE=Release"
+) else if exist "backend_rust\target\debug\backend_rust.exe" (
+    set "BACKEND_BIN=backend_rust\target\debug\backend_rust.exe"
+    set "BACKEND_MODE=Debug"
 )
-echo       Binary Backend Rust siap digunakan.
+
+if defined BACKEND_BIN goto :backend_ready
+echo       Binary belum ditemukan, melakukan kompilasi Rust release...
+cargo build --release --manifest-path backend_rust\Cargo.toml
+if errorlevel 1 (
+    echo [ERROR] Gagal mengompilasi backend Rust. Pastikan Rust toolchain terinstal.
+    pause
+    exit /b 1
+)
+set "BACKEND_BIN=backend_rust\target\release\backend_rust.exe"
+set "BACKEND_MODE=Release"
+
+:backend_ready
+echo       Binary Backend Rust siap digunakan ^(%BACKEND_MODE%^).
 
 :: 3. Periksa node_modules pada frontend
 if not exist "frontend\node_modules" (
@@ -70,14 +83,9 @@ if not exist "frontend\node_modules" (
 
 :: 4. Jalankan Backend Rust dan Frontend Vite secara paralel
 ::    BACKEND_PORT diwariskan ke jendela frontend sehingga proxy Vite mengarah ke port yang sama.
-if exist "backend_rust\target\release\backend_rust.exe" (
-    echo [4/4] Menjalankan Backend Rust Release (Port %BACKEND_PORT%) dan Frontend React (Port %FRONTEND_PORT%)...
-    start "Enterprise RAG - Backend Rust" cmd /k "cd /d "%~dp0" && backend_rust\target\release\backend_rust.exe"
-) else (
-    echo [4/4] Menjalankan Backend Rust Debug (Port %BACKEND_PORT%) dan Frontend React (Port %FRONTEND_PORT%)...
-    start "Enterprise RAG - Backend Rust" cmd /k "cd /d "%~dp0" && backend_rust\target\debug\backend_rust.exe"
-)
-start "Enterprise RAG - Frontend UI" cmd /k "cd /d "%~dp0" && npm --prefix frontend run dev"
+echo [4/4] Menjalankan Backend Rust %BACKEND_MODE% ^(Port %BACKEND_PORT%^) dan Frontend React ^(Port %FRONTEND_PORT%^)...
+start "Enterprise RAG - Backend Rust" /D "%PROJECT_DIR%" cmd /k "%BACKEND_BIN%"
+start "Enterprise RAG - Frontend UI" /D "%PROJECT_DIR%" cmd /k "npm --prefix frontend run dev"
 
 echo.
 echo ============================================================================
