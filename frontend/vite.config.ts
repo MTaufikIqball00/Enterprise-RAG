@@ -8,6 +8,7 @@ const backendPort = process.env.BACKEND_PORT || "8010";
 export default defineConfig({
   plugins: [react()],
   server: {
+    host: true,
     port: 5173,
     proxy: {
       "/api": {
