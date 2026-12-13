@@ -795,3 +795,20 @@ fn test_parser_rejects_invalid_magic_bytes_and_empty_csv() {
     );
     assert!(empty_csv.is_err(), "Whitespace-only CSV must be rejected");
 }
+
+#[test]
+fn test_audit_logger_redacts_secrets_and_metadata_keys() {
+    let raw = serde_json::json!({
+        "password": "MySecretPassword123!",
+        "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIn0.abc1234567890",
+        "note": "Gemini AIzaSyDaGmWKa4JsXZ-HjGw7ISLn_3namBGewQe dan OpenAI sk-test1234567890abcdef"
+    });
+    let sanitized = backend_rust::audit::logger::sanitize_metadata_json(&raw);
+    assert_eq!(sanitized["password"], "[REDACTED]");
+    assert_eq!(sanitized["access_token"], "[REDACTED]");
+    let note_str = sanitized["note"].as_str().unwrap();
+    assert!(!note_str.contains("AIzaSy"));
+    assert!(!note_str.contains("sk-test1234"));
+    assert!(note_str.contains("[REDACTED_GEMINI_KEY]"));
+    assert!(note_str.contains("[REDACTED_API_KEY]"));
+}
