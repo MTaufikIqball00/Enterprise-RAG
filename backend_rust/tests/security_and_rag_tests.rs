@@ -749,3 +749,25 @@ fn test_rbac_read_scope_explicit_permission_expansion() {
     };
     assert!(RBACPolicyEngine::can_read_document(&emp_with_scope_perm, &doc_fin));
 }
+
+#[test]
+fn test_chunker_rejects_invalid_size_and_overlap_configuration() {
+    let seg = backend_rust::ingestion::parsers::ParsedSegment {
+        text: "Contoh teks dokumen internal.".to_string(),
+        page_number: Some(1),
+        sheet_name: None,
+        row_start: None,
+        row_end: None,
+        section_label: None,
+    };
+    assert!(
+        backend_rust::ingestion::chunker::chunk_parsed_segments(std::slice::from_ref(&seg), 40, 10)
+            .is_err(),
+        "chunk_size_chars <= 50 must be rejected"
+    );
+    assert!(
+        backend_rust::ingestion::chunker::chunk_parsed_segments(std::slice::from_ref(&seg), 100, 100)
+            .is_err(),
+        "chunk_overlap_chars >= chunk_size_chars must be rejected"
+    );
+}
