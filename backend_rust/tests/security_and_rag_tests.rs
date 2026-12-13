@@ -662,3 +662,12 @@ fn test_cloud_json_fence_stripping_and_safe_excerpt_truncation() {
         truncated
     );
 }
+
+#[test]
+fn test_output_guardrail_blocks_bearer_token_leakage() {
+    let leaked = "Header otorisasi Anda: Bearer sample_token_abc1234567890_XYZ";
+    let (sanitized, decision) = GuardrailsEngine::validate_output(leaked);
+    assert_eq!(decision.decision, GuardrailDecisionType::Block);
+    assert_eq!(decision.rule_id, "OUT-001");
+    assert!(!sanitized.contains("sample_token"));
+}
