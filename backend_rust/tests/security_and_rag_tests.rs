@@ -644,3 +644,21 @@ fn test_rbac_strict_owner_and_explicit_permissions() {
     );
     assert!(RBACPolicyEngine::can_manage_document(&delegated_hr, &doc));
 }
+
+#[test]
+fn test_cloud_json_fence_stripping_and_safe_excerpt_truncation() {
+    let fenced = "```json\n{\"answer\":\"Jam kerja 08:30-17:30\",\"overall_classification\":\"FAKTA_SUMBER\",\"claims\":[],\"supporting_chunk_ids\":[\"chk-1\"],\"has_source_conflict\":false,\"conflict_summary\":null}\n```";
+    let parsed = backend_rust::rag::llm::parse_cloud_structured_json(fenced)
+        .expect("Should parse markdown-fenced JSON from cloud LLM");
+    assert_eq!(parsed.answer, "Jam kerja 08:30-17:30");
+    assert_eq!(parsed.overall_classification, StatementClassification::SourceFact);
+
+    let text = "Kebijakan operasional kantor berlaku untuk seluruh karyawan tetap maupun kontrak di kantor pusat.";
+    let truncated = backend_rust::rag::llm::truncate_excerpt_safely(text, 45);
+    assert!(truncated.chars().count() <= 45);
+    assert!(
+        text.starts_with(&truncated) && (truncated.ends_with("untuk") || truncated.ends_with("berlaku")),
+        "Safe truncation must land on a word boundary, got: '{}'",
+        truncated
+    );
+}
