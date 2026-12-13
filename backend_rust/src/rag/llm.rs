@@ -40,6 +40,20 @@ pub trait LLMProvider: Send + Sync {
     ) -> LLMGenerationResult;
 }
 
+pub fn truncate_excerpt_safely(text: &str, max_chars: usize) -> String {
+    let chars: Vec<char> = text.chars().collect();
+    if chars.len() <= max_chars {
+        return text.to_string();
+    }
+    let min_keep = max_chars / 2;
+    for i in (min_keep..max_chars).rev() {
+        if chars[i].is_whitespace() {
+            return chars[..i].iter().collect::<String>().trim_end().to_string();
+        }
+    }
+    chars[..max_chars].iter().collect()
+}
+
 pub fn format_location_tag(chunk: &VerifiedChunkContext) -> String {
     let prov = &chunk.provenance;
     let mut parts = vec![
@@ -645,11 +659,7 @@ impl LocalGroundedExtractiveLLMProvider {
                 row_start: ch.provenance.row_start,
                 row_end: ch.provenance.row_end,
                 section_label: ch.provenance.section_label.clone(),
-                excerpt: if excerpt.chars().count() > 350 {
-                    excerpt.chars().take(350).collect()
-                } else {
-                    excerpt
-                },
+                excerpt: truncate_excerpt_safely(&excerpt, 350),
             });
 
             answer_sections.push(fact_text);
@@ -854,7 +864,7 @@ fn map_cloud_structured_to_result(
     let mut citations = Vec::new();
     for cid in referenced_ids {
         if let Some(ch) = chunk_map.get(cid.as_str()) {
-            let excerpt: String = ch.text_content.chars().take(350).collect();
+            let excerpt = truncate_excerpt_safely(&ch.text_content, 350);
             citations.push(CitationItem {
                 document_id: ch.document_id.clone(),
                 title: ch.provenance.title.clone(),
