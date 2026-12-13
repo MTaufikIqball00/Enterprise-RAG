@@ -163,6 +163,13 @@ static OUTPUT_LEAK_PATTERNS: LazyLock<Vec<PatternEntry>> = LazyLock::new(|| {
             .unwrap(),
         },
         PatternEntry {
+            name: "bearer_token_leak",
+            regex: RegexBuilder::new(r"Bearer\s+[A-Za-z0-9_\-\.]{16,}")
+                .case_insensitive(true)
+                .build()
+                .unwrap(),
+        },
+        PatternEntry {
             name: "jwt_secret_leak",
             regex: RegexBuilder::new(r"JWT_SECRET_KEY\s*=\s*['\x22]?[A-Za-z0-9_\-]{16,}")
                 .case_insensitive(true)
