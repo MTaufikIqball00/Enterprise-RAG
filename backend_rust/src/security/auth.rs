@@ -183,10 +183,11 @@ pub async fn authenticate_user(
     username: &str,
     password: &str,
 ) -> Result<Option<UserRecord>, sqlx::Error> {
+    let trimmed_username = username.trim();
     let user = sqlx::query_as::<_, UserRecord>(
         "SELECT id, username, email, password_hash, role, explicit_permissions, is_active, created_at, updated_at FROM users WHERE username = ?",
     )
-    .bind(username)
+    .bind(trimmed_username)
     .fetch_optional(pool)
     .await?;
 
