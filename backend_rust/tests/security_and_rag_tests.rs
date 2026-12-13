@@ -771,3 +771,27 @@ fn test_chunker_rejects_invalid_size_and_overlap_configuration() {
         "chunk_overlap_chars >= chunk_size_chars must be rejected"
     );
 }
+
+#[test]
+fn test_parser_rejects_invalid_magic_bytes_and_empty_csv() {
+    let fake_pdf = backend_rust::ingestion::parsers::parse_document_bytes(
+        "fake.pdf",
+        b"NOT_A_PDF_HEADER",
+        1024 * 1024,
+    );
+    assert!(fake_pdf.is_err(), "Fake PDF magic bytes must be rejected");
+
+    let fake_docx = backend_rust::ingestion::parsers::parse_document_bytes(
+        "fake.docx",
+        b"NOT_A_ZIP_HEADER",
+        1024 * 1024,
+    );
+    assert!(fake_docx.is_err(), "Fake DOCX magic bytes must be rejected");
+
+    let empty_csv = backend_rust::ingestion::parsers::parse_document_bytes(
+        "empty.csv",
+        b"   \n   \n",
+        1024 * 1024,
+    );
+    assert!(empty_csv.is_err(), "Whitespace-only CSV must be rejected");
+}
