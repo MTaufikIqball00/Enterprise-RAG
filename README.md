@@ -6,7 +6,7 @@
 [![SQLx](https://img.shields.io/badge/SQLx-0.8+-blue.svg)](https://github.com/launchbadge/sqlx)
 [![React](https://img.shields.io/badge/React-18-61DAFB.svg)](https://react.dev/)
 [![Tailwind CSS](https://img.shields.io/badge/TailwindCSS-3.4-38B2AC.svg)](https://tailwindcss.com/)
-[![Tests](https://img.shields.io/badge/Rust%20Tests-22%20passed-brightgreen.svg)](#9-menjalankan-suite-pengujian-otomatis)
+[![Tests](https://img.shields.io/badge/Rust%20Tests-29%20passed-brightgreen.svg)](#9-menjalankan-suite-pengujian-otomatis)
 [![Evaluation Benchmark](https://img.shields.io/badge/Eval%2011%20Categories-100%25%20Passed-brightgreen.svg)](#9-menjalankan-suite-pengujian-otomatis)
 
 ---
