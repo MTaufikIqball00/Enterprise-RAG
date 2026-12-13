@@ -385,6 +385,17 @@ async fn upload_document_handler(
         None => return json_err(StatusCode::BAD_REQUEST, "Scope tidak valid."),
     };
 
+    if let Err(e) = RBACPolicyEngine::require_upload_permission(&principal, scope) {
+        return json_err(StatusCode::FORBIDDEN, &e.to_string());
+    }
+
+    if raw_bytes.is_empty() {
+        return json_err(
+            StatusCode::BAD_REQUEST,
+            "File dokumen wajib dilampirkan dan tidak boleh kosong (0 byte).",
+        );
+    }
+
     let parsed_roles: Vec<UserRole> = allowed_roles_str
         .split(',')
         .filter_map(|r| UserRole::from_str_opt(r.trim()))
