@@ -335,6 +335,29 @@ async fn test_http_document_upload_acl_update_owner_delete_and_idor() {
     let (_, exec_login) = login_as(&app, "dian.exec", "ExecPass#2026!").await;
     let exec_token = exec_login["access_token"].as_str().unwrap();
 
+    // 0. Uploading an empty file must fail cleanly with 400 Bad Request without creating FAILED rows
+    let empty_boundary = "----EmptyUploadBoundary123";
+    let empty_mp = build_multipart_upload(
+        empty_boundary,
+        "Empty Doc",
+        "hr",
+        "hr",
+        "empty.csv",
+        b"",
+    );
+    let empty_req = Request::builder()
+        .method(Method::POST)
+        .uri("/api/v1/documents/upload")
+        .header(header::AUTHORIZATION, format!("Bearer {}", hr_token))
+        .header(
+            header::CONTENT_TYPE,
+            format!("multipart/form-data; boundary={}", empty_boundary),
+        )
+        .body(Body::from(empty_mp))
+        .unwrap();
+    let (empty_status, _) = response_json(app.clone().oneshot(empty_req).await.unwrap()).await;
+    assert_eq!(empty_status, StatusCode::BAD_REQUEST);
+
     // 1. HR uploads a structured DOCX document restricted initially to HR only
     let docx_bytes = build_synthetic_docx_bytes(
         "Bonus Tahunan Khusus",
