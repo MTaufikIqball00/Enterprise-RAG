@@ -136,7 +136,14 @@ function renderReadableAnswerContent(rawContent: string, showRawAudit: boolean) 
           // Split multiple matched lines separated by " | "
           const segments = bodyPart
             .split(/\s*\|\s*/)
-            .map((s) => s.replace(/^CSV\s+Baris\s+\d+\s*:\s*/i, "").trim())
+            .map((s) =>
+              s
+                .replace(
+                  /^(?:CSV\s+Baris\s+\d+|Sheet\s+'[^']+'\s+Baris\s+\d+|Tabel\s+\d+\s+Baris\s+\d+)\s*:\s*/i,
+                  ""
+                )
+                .trim()
+            )
             .filter(Boolean);
 
           return (
