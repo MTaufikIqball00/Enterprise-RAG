@@ -1595,10 +1595,10 @@ pub async fn seed_synthetic_fixtures_impl(
 
     let p_hr = resolve_principal_from_db(&state.pool, "usr-hr-1")
         .await
-        .unwrap();
+        .map_err(|(_, msg)| anyhow::anyhow!("Seed user usr-hr-1 tidak tersedia: {}", msg))?;
     let p_fin = resolve_principal_from_db(&state.pool, "usr-fin-1")
         .await
-        .unwrap();
+        .map_err(|(_, msg)| anyhow::anyhow!("Seed user usr-fin-1 tidak tersedia: {}", msg))?;
 
     // 1. Synthetic General Document
     let doc_gen = match sqlx::query_as::<_, DocumentRecord>(
