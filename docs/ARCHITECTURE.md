@@ -40,7 +40,7 @@ Sistem Enterprise RAG dibangun sepenuhnya di atas backend **Rust native (Axum + 
 5. **Multi-Turn Context, Strict CitationValidator & Multi-Stage Guardrails (`src/rag/service.rs`, `src/guardrails/engine.rs`):**
    - Konteks percakapan terbaru dari `chat_messages` pada `session_id` terisolasi digunakan untuk memperkaya pertanyaan lanjutan (*follow-up*), sekaligus dimasukkan ke sidik jari kunci cache.
    - Cache-hit tetap menyimpan pasangan pesan pengguna dan asisten ke tabel `chat_messages` agar riwayat percakapan di UI selalu konsisten.
-   - Hasil `Err` dari `CitationValidator::validate_citations_and_claims` ditegakkan keras: klaim tak terverifikasi ditolak (`CIT-001`), dialihkan ke pesan abstention seragam, dan dicatat ke `audit_logs`.
+   - Hasil `Err` dari `CitationValidator::validate_citations_and_claims` ditegakkan keras: klaim tak terverifikasi ditolak (`CIT-001`), dialihkan ke pesan abstention seragam, dan dicatat ke `audit_logs`. Kutipan sitasi dipotong secara aman pada batas kata (`truncate_excerpt_safely`) dan respons JSON terstruktur cloud LLM membersihkan *markdown code fences* sebelum parsing.
    - Kalkulasi aritmatika melewati `GuardrailsEngine::validate_tool_execution("safe_arithmetic_aggregator", false)` (`TOOL-PASS`).
 6. **Redacted Audit Trail & 11-Category Evaluation Suite (`src/audit/logger.rs`, `src/evaluation/runner.rs`):**
    - Seluruh log audit otomatis menyensor hash PBKDF2, Bearer JWT (`eyJ...`), OpenAI key (`sk-...`), Gemini key (`AIza...`), dan Private Key.
