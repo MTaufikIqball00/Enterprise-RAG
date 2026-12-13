@@ -705,3 +705,47 @@ fn test_reproducible_average_calculation_excludes_metadata_columns() {
     let outcome = calc_opt.expect("Average calculation should succeed");
     assert!(outcome.expression.contains("(1000 + 2000) / 2 = 1500"));
 }
+
+#[test]
+fn test_rbac_read_scope_explicit_permission_expansion() {
+    let doc_fin = DocumentRecord {
+        document_id: "doc-fin-scope".to_string(),
+        title: "Finance Scope Test".to_string(),
+        source_filename: "fin_scope.csv".to_string(),
+        file_type: "csv".to_string(),
+        file_size_bytes: 100,
+        content_sha256: "hash".to_string(),
+        owner_user_id: "usr-fin-1".to_string(),
+        scope: "finance".to_string(),
+        allowed_roles: r#"["employee","finance"]"#.to_string(),
+        allowed_users: "[]".to_string(),
+        version: 1,
+        acl_version: 1,
+        ingestion_status: "INDEXED".to_string(),
+        ingestion_error: None,
+        chunk_count: 1,
+        storage_path: None,
+        created_at: "2026-01-01T00:00:00Z".to_string(),
+        updated_at: "2026-01-01T00:00:00Z".to_string(),
+    };
+
+    let emp_without_perm = AuthenticatedPrincipal {
+        user_id: "usr-emp-1".to_string(),
+        username: "budi.employee".to_string(),
+        email: "budi@local".to_string(),
+        role: UserRole::Employee,
+        explicit_permissions: vec![],
+        is_active: true,
+    };
+    assert!(!RBACPolicyEngine::can_read_document(&emp_without_perm, &doc_fin));
+
+    let emp_with_scope_perm = AuthenticatedPrincipal {
+        user_id: "usr-emp-1".to_string(),
+        username: "budi.employee".to_string(),
+        email: "budi@local".to_string(),
+        role: UserRole::Employee,
+        explicit_permissions: vec!["read_scope:finance".to_string()],
+        is_active: true,
+    };
+    assert!(RBACPolicyEngine::can_read_document(&emp_with_scope_perm, &doc_fin));
+}
