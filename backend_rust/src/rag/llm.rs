@@ -740,16 +740,30 @@ impl LLMProvider for LocalGroundedExtractiveLLMProvider {
 // ============================================================================
 
 #[derive(Debug, Deserialize)]
-struct CloudStructuredResponse {
-    answer: String,
-    overall_classification: StatementClassification,
+pub struct CloudStructuredResponse {
+    pub answer: String,
+    pub overall_classification: StatementClassification,
     #[serde(default)]
-    claims: Vec<ClaimItem>,
+    pub claims: Vec<ClaimItem>,
     #[serde(default)]
-    supporting_chunk_ids: Vec<String>,
+    pub supporting_chunk_ids: Vec<String>,
     #[serde(default)]
-    has_source_conflict: bool,
-    conflict_summary: Option<String>,
+    pub has_source_conflict: bool,
+    pub conflict_summary: Option<String>,
+}
+
+pub fn parse_cloud_structured_json(raw: &str) -> Result<CloudStructuredResponse, serde_json::Error> {
+    let trimmed = raw.trim();
+    let stripped = if trimmed.starts_with("```") {
+        let without_open = trimmed
+            .trim_start_matches("```json")
+            .trim_start_matches("```JSON")
+            .trim_start_matches("```");
+        without_open.trim_end_matches("```").trim()
+    } else {
+        trimmed
+    };
+    serde_json::from_str::<CloudStructuredResponse>(stripped)
 }
 
 fn build_cloud_prompts(
@@ -948,8 +962,7 @@ impl LLMProvider for OpenAILLMProvider {
                             .unwrap_or("");
                         let p_tok = val["usage"]["prompt_tokens"].as_i64().unwrap_or(0);
                         let c_tok = val["usage"]["completion_tokens"].as_i64().unwrap_or(0);
-                        if let Ok(parsed) = serde_json::from_str::<CloudStructuredResponse>(content)
-                        {
+                        if let Ok(parsed) = parse_cloud_structured_json(content) {
                             return map_cloud_structured_to_result(
                                 parsed,
                                 verified_chunks,
@@ -1053,8 +1066,7 @@ impl LLMProvider for GeminiLLMProvider {
                         let c_tok = val["usageMetadata"]["candidatesTokenCount"]
                             .as_i64()
                             .unwrap_or(0);
-                        if let Ok(parsed) = serde_json::from_str::<CloudStructuredResponse>(content)
-                        {
+                        if let Ok(parsed) = parse_cloud_structured_json(content) {
                             return map_cloud_structured_to_result(
                                 parsed,
                                 verified_chunks,
