@@ -671,3 +671,37 @@ fn test_output_guardrail_blocks_bearer_token_leakage() {
     assert_eq!(decision.rule_id, "OUT-001");
     assert!(!sanitized.contains("sample_token"));
 }
+
+#[test]
+fn test_reproducible_average_calculation_excludes_metadata_columns() {
+    let provenance = ChunkProvenance {
+        document_id: "doc-fin-avg".to_string(),
+        title: "Anggaran".to_string(),
+        source_filename: "anggaran.csv".to_string(),
+        file_type: SupportedFileType::Csv,
+        chunk_id: "chk-avg-1".to_string(),
+        chunk_index: 0,
+        page_number: None,
+        sheet_name: Some("CSV".to_string()),
+        row_start: Some(2),
+        row_end: Some(3),
+        section_label: None,
+    };
+    let chunk = VerifiedChunkContext {
+        chunk_id: "chk-avg-1".to_string(),
+        document_id: "doc-fin-avg".to_string(),
+        text_content: "CSV Baris 2: Tahun=2026; Pos=Operasional_A; Anggaran_IDR=1000\nCSV Baris 3: Tahun=2026; Pos=Operasional_B; Anggaran_IDR=2000".to_string(),
+        relevance_score: 0.9,
+        provenance,
+        acl_verified_at: Utc::now(),
+    };
+    let q = "Berapa rata-rata Anggaran_IDR untuk semua pos?";
+    let q_terms = backend_rust::rag::llm::expand_query_terms(q);
+    let (calc_opt, tool_opt) =
+        backend_rust::rag::llm::try_reproducible_calculation(q, &q_terms, std::slice::from_ref(&chunk));
+    let tool_dec = tool_opt.expect("Tool guardrail must run");
+    assert_eq!(tool_dec.decision, GuardrailDecisionType::Allow);
+    assert_eq!(tool_dec.rule_id, "TOOL-PASS");
+    let outcome = calc_opt.expect("Average calculation should succeed");
+    assert!(outcome.expression.contains("(1000 + 2000) / 2 = 1500"));
+}
