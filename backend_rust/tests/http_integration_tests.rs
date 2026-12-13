@@ -192,8 +192,8 @@ async fn test_http_health_openapi_and_strict_cors() {
 async fn test_http_auth_logout_jti_revocation_and_rate_limiting() {
     let (app, _state) = setup_test_app(3).await;
 
-    // Login succeeds
-    let (status, login_body) = login_as(&app, "budi.employee", "EmpPass#2026!").await;
+    // Login succeeds even when username has surrounding whitespace
+    let (status, login_body) = login_as(&app, "  budi.employee  ", "EmpPass#2026!").await;
     assert_eq!(status, StatusCode::OK);
     let token = login_body["access_token"].as_str().unwrap().to_string();
 
