@@ -19,6 +19,8 @@ frontend/.vite/
 
 # Local Databases & Dynamic Storage
 storage/*.db
+storage/*.db-shm
+storage/*.db-wal
 storage/*.sqlite
 storage/*.sqlite3
 storage/qdrant/
