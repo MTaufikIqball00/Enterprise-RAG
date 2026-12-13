@@ -337,14 +337,8 @@ async fn test_http_document_upload_acl_update_owner_delete_and_idor() {
 
     // 0. Uploading an empty file must fail cleanly with 400 Bad Request without creating FAILED rows
     let empty_boundary = "----EmptyUploadBoundary123";
-    let empty_mp = build_multipart_upload(
-        empty_boundary,
-        "Empty Doc",
-        "hr",
-        "hr",
-        "empty.csv",
-        b"",
-    );
+    let empty_mp =
+        build_multipart_upload(empty_boundary, "Empty Doc", "hr", "hr", "empty.csv", b"");
     let empty_req = Request::builder()
         .method(Method::POST)
         .uri("/api/v1/documents/upload")

@@ -651,13 +651,17 @@ fn test_cloud_json_fence_stripping_and_safe_excerpt_truncation() {
     let parsed = backend_rust::rag::llm::parse_cloud_structured_json(fenced)
         .expect("Should parse markdown-fenced JSON from cloud LLM");
     assert_eq!(parsed.answer, "Jam kerja 08:30-17:30");
-    assert_eq!(parsed.overall_classification, StatementClassification::SourceFact);
+    assert_eq!(
+        parsed.overall_classification,
+        StatementClassification::SourceFact
+    );
 
     let text = "Kebijakan operasional kantor berlaku untuk seluruh karyawan tetap maupun kontrak di kantor pusat.";
     let truncated = backend_rust::rag::llm::truncate_excerpt_safely(text, 45);
     assert!(truncated.chars().count() <= 45);
     assert!(
-        text.starts_with(&truncated) && (truncated.ends_with("untuk") || truncated.ends_with("berlaku")),
+        text.starts_with(&truncated)
+            && (truncated.ends_with("untuk") || truncated.ends_with("berlaku")),
         "Safe truncation must land on a word boundary, got: '{}'",
         truncated
     );
@@ -697,8 +701,11 @@ fn test_reproducible_average_calculation_excludes_metadata_columns() {
     };
     let q = "Berapa rata-rata Anggaran_IDR untuk semua pos?";
     let q_terms = backend_rust::rag::llm::expand_query_terms(q);
-    let (calc_opt, tool_opt) =
-        backend_rust::rag::llm::try_reproducible_calculation(q, &q_terms, std::slice::from_ref(&chunk));
+    let (calc_opt, tool_opt) = backend_rust::rag::llm::try_reproducible_calculation(
+        q,
+        &q_terms,
+        std::slice::from_ref(&chunk),
+    );
     let tool_dec = tool_opt.expect("Tool guardrail must run");
     assert_eq!(tool_dec.decision, GuardrailDecisionType::Allow);
     assert_eq!(tool_dec.rule_id, "TOOL-PASS");
@@ -737,7 +744,10 @@ fn test_rbac_read_scope_explicit_permission_expansion() {
         explicit_permissions: vec![],
         is_active: true,
     };
-    assert!(!RBACPolicyEngine::can_read_document(&emp_without_perm, &doc_fin));
+    assert!(!RBACPolicyEngine::can_read_document(
+        &emp_without_perm,
+        &doc_fin
+    ));
 
     let emp_with_scope_perm = AuthenticatedPrincipal {
         user_id: "usr-emp-1".to_string(),
@@ -747,7 +757,10 @@ fn test_rbac_read_scope_explicit_permission_expansion() {
         explicit_permissions: vec!["read_scope:finance".to_string()],
         is_active: true,
     };
-    assert!(RBACPolicyEngine::can_read_document(&emp_with_scope_perm, &doc_fin));
+    assert!(RBACPolicyEngine::can_read_document(
+        &emp_with_scope_perm,
+        &doc_fin
+    ));
 }
 
 #[test]
@@ -766,8 +779,12 @@ fn test_chunker_rejects_invalid_size_and_overlap_configuration() {
         "chunk_size_chars <= 50 must be rejected"
     );
     assert!(
-        backend_rust::ingestion::chunker::chunk_parsed_segments(std::slice::from_ref(&seg), 100, 100)
-            .is_err(),
+        backend_rust::ingestion::chunker::chunk_parsed_segments(
+            std::slice::from_ref(&seg),
+            100,
+            100
+        )
+        .is_err(),
         "chunk_overlap_chars >= chunk_size_chars must be rejected"
     );
 }

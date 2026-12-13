@@ -762,7 +762,9 @@ pub struct CloudStructuredResponse {
     pub conflict_summary: Option<String>,
 }
 
-pub fn parse_cloud_structured_json(raw: &str) -> Result<CloudStructuredResponse, serde_json::Error> {
+pub fn parse_cloud_structured_json(
+    raw: &str,
+) -> Result<CloudStructuredResponse, serde_json::Error> {
     let trimmed = raw.trim();
     let stripped = if trimmed.starts_with("```") {
         let without_open = trimmed
