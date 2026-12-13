@@ -53,6 +53,7 @@ pub async fn init_db(
             revoked_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
         );
         CREATE INDEX IF NOT EXISTS ix_revoked_tokens_exp ON revoked_tokens (expires_at);
+        CREATE INDEX IF NOT EXISTS ix_revoked_tokens_user ON revoked_tokens (user_id);
 
         CREATE TABLE IF NOT EXISTS role_change_audits (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
