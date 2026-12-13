@@ -8,6 +8,7 @@
 [![Tailwind CSS](https://img.shields.io/badge/TailwindCSS-3.4-38B2AC.svg)](https://tailwindcss.com/)
 [![Tests](https://img.shields.io/badge/Rust%20Tests-29%20passed-brightgreen.svg)](#9-menjalankan-suite-pengujian-otomatis)
 [![Evaluation Benchmark](https://img.shields.io/badge/Eval%2011%20Categories-100%25%20Passed-brightgreen.svg)](#9-menjalankan-suite-pengujian-otomatis)
+[![CI](https://github.com/MTaufikIqball00/Enterprise-RAG/actions/workflows/ci.yml/badge.svg)](https://github.com/MTaufikIqball00/Enterprise-RAG/actions/workflows/ci.yml)
 
 ---
 
